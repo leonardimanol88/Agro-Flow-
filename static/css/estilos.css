@@ -1,0 +1,166 @@
+* {
+    box-sizing:border-box
+}
+body {
+    margin:0;
+    background:#f1f5f3;
+    color:#19352d;
+    font:15px system-ui
+}
+header {
+    background:#153e35;
+    color:white;
+    padding:24px 5%
+}
+header h1 {
+    margin:0
+}
+main {
+    max-width:1250px;
+    margin:auto;
+    padding:24px
+}
+.layout {
+    display:grid;
+    grid-template-columns:290px 1fr;
+    gap:18px
+}
+.card {
+    background:white;
+    border:1px solid #dce7e1;
+    border-radius:15px;
+    padding:20px;
+    margin-bottom:18px
+}
+h2 {
+    font-size:19px;
+    margin-top:0
+}
+label {
+    display:block;
+    margin:12px 0 5px
+}
+input,select,button {
+    width:100%;
+    padding:10px;
+    border:1px solid #c9d8d0;
+    border-radius:8px;
+    font:inherit
+}
+button {
+    background:#16765c;
+    color:white;
+    border:0;
+    margin-top:18px;
+    cursor:pointer
+}
+.metrics {
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:10px
+}
+.metric {
+    background:#eaf5ef;
+    padding:15px;
+    border-radius:10px
+}
+.metric b {
+    display:block;
+    font-size:24px
+}
+small {
+    color:#536b60
+}
+table {
+    width:100%;
+    border-collapse:collapse
+}
+td,th {
+    text-align:left;
+    padding:9px;
+    border-bottom:1px solid #e3ebe6
+}
+.scroll {
+    overflow:auto
+}
+@media(max-width:800px) {
+    .layout {
+    grid-template-columns:1fr
+}
+.metrics {
+    grid-template-columns:1fr
+}
+
+}
+
+button.ver {
+    width:auto;
+    margin:0 8px 4px 0;
+    padding:4px 10px
+}
+.leyenda span {
+    display:inline-block;
+    margin:8px 14px 0 0
+}
+.leyenda i {
+    display:inline-block;
+    width:14px;
+    height:14px;
+    margin-right:5px;
+    vertical-align:-2px;
+    border:1px solid #c9d8d0
+}
+.leaflet-control-layers input {
+    width:auto;
+    padding:0;
+    margin:0 6px 0 0
+}
+.leaflet-control-layers label {
+    margin:3px 0
+}
+
+.alta {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:12px;
+    align-items:end
+}
+.alta label {
+    margin:0
+}
+.alta button,.usuarios button {
+    margin:0
+}
+.usuarios td {
+    vertical-align:middle
+}
+.usuarios form {
+    display:flex;
+    gap:8px
+}
+.usuarios select,.usuarios input {
+    width:170px
+}
+.usuarios button {
+    width:auto;
+    white-space:nowrap
+}
+button.peligro {
+    background:white;
+    color:#a1261b;
+    border:1px solid #d9a29c
+}
+.permisos td+td,.permisos th+th {
+    text-align:center
+}
+.aviso {
+    padding:10px 14px;
+    border-radius:8px
+}
+.aviso.bien {
+    background:#dcf1e6
+}
+.aviso.mal {
+    background:#fbe4e2;
+    color:#8a1f16
+}

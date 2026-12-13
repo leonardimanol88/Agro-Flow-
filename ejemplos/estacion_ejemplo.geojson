@@ -1,0 +1,19 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Estación Norte",
+    "descripcion": "Pluviómetro de prueba"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.149061,
+     16.752698
+    ]
+   }
+  }
+ ]
+}

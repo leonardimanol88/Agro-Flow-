@@ -1,0 +1,95 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Punto GJ 1",
+    "descripcion": "Dato sintético de prueba"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.152818,
+     16.747752,
+     515.2
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Punto GJ 2",
+    "descripcion": "Dato sintético de prueba"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.147652,
+     16.747302,
+     515.2
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Punto GJ 3",
+    "descripcion": "Dato sintético de prueba"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.147182,
+     16.752518,
+     516.8
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Punto GJ 4",
+    "descripcion": "Dato sintético de prueba"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.15263,
+     16.752698,
+     516.8
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Punto GJ 5",
+    "descripcion": "Dato sintético de prueba"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.15,
+     16.751799,
+     504.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Punto GJ 6",
+    "descripcion": "Dato sintético de prueba"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     -93.148591,
+     16.749101,
+     503.2
+    ]
+   }
+  }
+ ]
+}

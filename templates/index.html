@@ -1,0 +1,122 @@
+<!doctype html><html lang="es">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AgroFlow</title>
+<script src="https://cdn.plot.ly/plotly-2.35.2.min.js">
+</script>
+<link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<header><h1>AgroFlow</h1>Laboratorio de escurrimiento agrícola · Modelo educativo</header>
+<main><div class="card">Usuario: {{session.user}} ({{session.role}}) {% if session.role == "admin" %}<a href="/usuarios">Administrar usuarios</a>{% endif %} · <a href="/cuenta">Mi cuenta</a><form method="post" action="/logout"><button>Cerrar sesión</button></form></div>
+<div class="card"><a href="/gestion/puntos">Puntos de elevación</a> · <a href="/gestion/parcelas">Parcelas</a> · <a href="/gestion/estaciones">Estaciones meteorológicas</a> · <a href="/gestion/lluvias">Historial de precipitación</a></div><div class="layout">
+<form class="card" id="form">
+<h2>Configurar simulación</h2><label>Parcela registrada</label><select id="parcelaGuardada"><option value="">Manual</option></select><label>Evento de lluvia registrado</label><select id="lluviaGuardada"><option value="">Manual</option></select>
+<label>Nombre de parcela</label>
+<input name="name" value="Parcela demostrativa" required>
+<h3>Punto central del terreno</h3>
+<small>Es el origen del modelo: el mapa del terreno se genera alrededor de este punto. Puedes escribir los valores o hacer clic en el mapa.</small>
+<label>Latitud (°)</label>
+<input name="lat" type="number" step="any" min="-84" max="84" value="16.75" required>
+<label>Longitud (°)</label>
+<input name="lon" type="number" step="any" min="-180" max="180" value="-93.15" required>
+<label>Elevación (m s. n. m.)</label>
+<input name="elevation" type="number" step="any" min="-500" max="9000" placeholder="Obligatoria" required>
+<button type="button" id="sugerir">Sugerir elevación desde el DEM</button>
+<small id="sugerencia">La elevación ingresada fija la altura del centro; el relieve alrededor viene de la fuente elegida abajo.</small>
+<label>Lado del terreno (m)</label>
+<input name="side" type="number" min="10" max="1000" value="800" required>
+<label>Fuente de elevaciones</label>
+<select name="source"><option value="dem">DEM en línea (Open-Meteo)</option><option value="tiff">Importar GeoTIFF</option><option value="manual">Cuadrícula medida (CSV)</option><option value="puntos">Puntos registrados (interpolación)</option></select>
+<div id="tiffbox" hidden><label>DEM GeoTIFF georreferenciado</label><input id="tiff" type="file" accept=".tif,.tiff"></div><div id="puntosbox" hidden><small id="puntosInfo"></small><button type="button" id="agregarPuntos">Agregar puntos en el mapa</button><small>Con el modo activo, cada clic en el mapa pide una elevación y guarda el punto. También puedes escribirlos o importarlos (CSV o Excel) en <a href="/gestion/puntos">Puntos de elevación</a>. El terreno pasa por el punto central y por los puntos registrados dentro del cuadrado (con 20 % de margen).</small></div><label>Polígono opcional (pares [latitud,longitud] en JSON)</label><textarea name="polygon" placeholder="[[16.75,-93.15], ...]"></textarea><button type="button" id="draw">Dibujar polígono en mapa</button><button type="button" id="finish">Finalizar polígono</button><button type="button" id="clear">Quitar polígono</button>{% if puede_parcelas %}<button type="button" id="guardarPoligono">Guardar polígono como parcela</button>{% endif %}<div id="manual" hidden><label>9 filas de 9 alturas, separadas por comas (sur a norte, oeste a este)</label><input id="csv" type="file" accept=".csv,.txt"><textarea name="grid" rows="6" style="width:100%"></textarea></div>
+<label>Suelo y cobertura (CN ilustrativo)</label>
+<select name="cn">
+<option value="55">Arenoso / vegetación</option>
+<option value="75" selected>Franco / cultivo</option>
+<option value="90">Arcilloso / suelo desnudo</option>
+<option value="auto">Automático (suelo y cobertura de la parcela registrada)</option>
+</select>
+<input type="hidden" name="parcela_id" value=""><label><input type="checkbox" name="ajustar_pendiente" style="width:auto" checked> Ajustar el CN automático por la pendiente media</label>
+<label>Intensidad (mm/h)</label>
+<input name="intensity" type="number" min="0" max="300" value="30" required>
+<label>Duración (h)</label>
+<input name="duration" type="number" min="0.1" max="24" step="0.1" value="2" required>
+<details><summary>Umbrales de susceptibilidad y erosión</summary>
+<label>Pendiente fuerte desde (%)</label><input name="u_pend" type="number" min="0" step="any" value="10">
+<label>Acumulación moderada desde (celdas)</label><input name="u_acum1" type="number" min="1" step="any" value="5">
+<label>Acumulación alta desde (celdas)</label><input name="u_acum2" type="number" min="1" step="any" value="15">
+<label>Erosión moderada desde (LS)</label><input name="u_ls1" type="number" min="0" step="any" value="1">
+<label>Erosión alta desde (LS)</label><input name="u_ls2" type="number" min="0" step="any" value="3">
+<label>Erosión muy alta desde (LS)</label><input name="u_ls3" type="number" min="0" step="any" value="6">
+<small>Susceptibilidad = pendiente fuerte + acumulación moderada + acumulación alta (0 a 3). Erosión: factor LS (pendiente y área aportante); LS = 1 es una parcela estándar de 22 m y 9 %. Con celdas grandes el área aportante sobrestima LS: ajusta los umbrales a tu terreno.</small></details>
+<label>Umbral de concentración de flujo (m³)</label><input name="umbral" type="number" min="1" step="any" placeholder="Automático"><small>Una celda concentra flujo si por ella pasa más escurrimiento que este volumen. Vacío = automático: el 10 % del escurrimiento total del escenario medio (o del evento, si no comparas escenarios).</small>
+<label><input type="checkbox" name="escenarios" id="escenarios" style="width:auto"> Comparar escenarios de lluvia (baja, media, alta)</label>
+<div id="escbox" hidden><label>Intensidad baja (mm/h)</label><input name="int_baja" type="number" min="0" max="300" step="any" value="10"><label>Intensidad media (mm/h)</label><input name="int_media" type="number" min="0" max="300" step="any" value="30"><label>Intensidad alta (mm/h)</label><input name="int_alta" type="number" min="0" max="300" step="any" value="60"><small>Se usa la duración de arriba y el mismo CN.</small></div>
+{% if puede_simular %}<button>Ejecutar simulación</button>{% else %}<small>Tu rol permite consultar resultados y reportes, no ejecutar simulaciones.</small>{% endif %}
+<p id="error" role="alert">
+</p>
+<small>Estimaciones educativas. La resolución del DEM limita el detalle de parcelas pequeñas.</small>
+</form>
+<section>
+<div class="card"><h2>Ubicación de la parcela</h2><p id="viendo" role="status"></p><label for="varMapa">Resultado sobre el mapa</label><select id="varMapa"><option value="riesgo">Susceptibilidad</option><option value="erosion">Potencial de erosión</option><option value="volumen">Escurrimiento (m³)</option><option value="acumulacion">Acumulación de flujo</option><option value="pendiente">Pendiente (%)</option><option value="ninguno">Ninguno</option></select><label><input type="checkbox" id="rutasMapa" style="width:auto" checked> Mostrar rutas de escurrimiento (el punto oscuro indica hacia dónde va)</label><div id="geo" style="height:420px"></div><div id="leyendaMapa" class="leyenda"></div><small>Haz clic en el mapa para seleccionar el centro (o en una parcela registrada para elegirla). El cuadrado representa el área analizada. Usa el control del mapa para mostrar u ocultar parcelas, estaciones y puntos de elevación.</small><p id="sourceInfo"></p></div>
+<div class="card">
+<h2>Resultados estimados</h2>
+<div class="metrics">
+<div class="metric">Precipitación<b id="p">—</b>
+</div>
+<div class="metric">Escurrimiento<b id="v">—</b>
+</div>
+<div class="metric">Agua no escurrida<b id="r">—</b>
+</div>
+</div>
+<p id="details">
+</p>
+</div>
+<div class="card">
+<h2>Modelo tridimensional</h2><label>Variable sobre la superficie</label><select id="var3d"><option value="elevacion">Elevación (m)</option><option value="pendiente">Pendiente (%)</option><option value="grados">Pendiente (°)</option><option value="acumulacion">Acumulación de flujo</option><option value="riesgo">Susceptibilidad</option><option value="erosion">Potencial de erosión</option></select><label><input type="checkbox" id="flujo3d" style="width:auto" checked> Mostrar rutas de flujo (D8)</label><small>◆ rojo: punto más alto · ◆ azul: punto más bajo · × celeste: depresión (mínimo local). Arrastra para rotar y usa la rueda para acercar.</small>
+<div id="surface" style="height:390px">
+</div>
+</div>
+<div class="card">
+<h2>Elevación y dirección de descenso</h2>
+<div id="map" style="height:390px">
+</div>
+<small>Las flechas indican el descenso hacia el vecino más bajo por unidad de distancia (D8).</small>
+</div>
+<div class="card">
+<h2>Mapa de pendientes (%)</h2>
+<div id="slope" style="height:330px">
+</div>
+</div>
+<div class="card" id="escCard" hidden><h2>Comparación de escenarios de lluvia</h2><div class="scroll"><table><thead><tr><th>Escenario</th><th>Intensidad (mm/h)</th><th>Lluvia (mm)</th><th>Escurrimiento Q (mm)</th><th>Infiltración F (mm)</th><th>Volumen escurrido (m³)</th><th>Volumen infiltrado (m³)</th><th>Celdas de concentración</th></tr></thead><tbody id="escTabla"></tbody></table></div><div id="escGrafica" style="height:300px"></div><div id="escMapa" style="height:330px"></div><small id="escNota"></small></div>
+<div class="card"><h2>Balance de agua y suelo</h2><ul id="balanceLista"></ul><small>Medido (lo que ingresas o registras): lluvia, duración, elevación del centro e infiltración de la parcela. Estimado (calculado por el modelo): CN, escurrimiento, pérdidas iniciales e infiltración posterior. El método SCS-CN no separa intercepción, almacenamiento en depresiones e infiltración inicial: están agrupados en Ia.</small></div>
+<div class="card"><h2>Cálculo multivariable: z = f(x, y)</h2>
+<p id="ecuacion"></p>
+<ul id="calculoLista"></ul>
+<label>Dirección u (° desde el norte, sentido horario)</label>
+<input id="theta" type="number" step="1" value="90">
+<p id="direccional"></p>
+<small>La superficie se ajusta con un polinomio cuadrático por mínimos cuadrados; el gradiente, el Hessiano y el punto crítico se calculan con sus derivadas parciales. Si R² es bajo, el relieve real no es bien descrito por una sola superficie cuadrática y esos valores son una aproximación global.</small></div>
+<div class="card"><h2>Curvas de nivel y puntos críticos</h2><div id="contour" style="height:390px"></div><small>Las curvas de nivel son perpendiculares a ∇z. Los mínimos locales son depresiones donde puede acumularse agua. La flecha negra es −∇f en el centro.</small></div>
+<div class="card"><h2>Potencial de erosión y zonas que requieren atención</h2><div id="erosion" style="height:330px"></div><ul id="zonasLista"></ul><small>Índice topográfico (factor LS de Moore y Burch) a partir de la pendiente y del área aportante; es relativo y no estima pérdida de suelo en t/ha. Las zonas de concentración son celdas donde el flujo termina: depresiones interiores (posible encharcamiento) o salidas por el borde (posible desbordamiento).</small></div>
+<div class="card"><h2>Acumulación potencial de flujo</h2><div id="accum" style="height:330px"></div><small>Número de puntos que aportan flujo, no profundidad de inundación. No se modela el terreno exterior.</small></div>
+</section>
+</div>
+<div class="card">
+<h2>Susceptibilidad orientativa</h2><div id="risk" style="height:330px"></div><small>Índice heurístico de pendiente y acumulación; no es un mapa validado de riesgo.</small><h2>Comparación de escenarios</h2>
+<div id="comparison" style="height:300px">
+</div>
+<div class="scroll">
+<table>
+<thead>
+<tr><th>Parcela</th><th>Latitud / longitud</th><th>Elevación (m)</th><th>Lluvia (mm)</th><th>CN</th><th>Volumen (m³)</th><th>Usuario</th><th>Reportes<select id="temaReporte"><option value="general">Resumen general</option><option value="topografia">Topografía</option><option value="pendientes">Pendientes y elevaciones</option><option value="precipitacion">Precipitación</option><option value="flujo">Dirección y acumulación del flujo</option><option value="escurrimiento">Volumen de escurrimiento</option><option value="susceptibilidad">Inundación y erosión</option><option value="todos">Todos los temas</option></select></th>
+</tr>
+</thead>
+<tbody id="history">
+</tbody>
+</table>
+</div>
+</div>
+</main>
+<script src="{{ url_for('static', filename='js/simulacion.js') }}">
+</script></html>

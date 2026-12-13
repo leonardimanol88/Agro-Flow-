@@ -1,0 +1,43 @@
+{
+ "type": "FeatureCollection",
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "nombre": "Lote GeoJSON",
+    "elevacion": 500,
+    "textura": "franco",
+    "cobertura": "cereales",
+    "superficie": "buena",
+    "practicas": "ninguna"
+   },
+   "geometry": {
+    "type": "Polygon",
+    "coordinates": [
+     [
+      [
+       -93.152348,
+       16.748201
+      ],
+      [
+       -93.14737,
+       16.748021
+      ],
+      [
+       -93.147182,
+       16.752158
+      ],
+      [
+       -93.15216,
+       16.752338
+      ],
+      [
+       -93.152348,
+       16.748201
+      ]
+     ]
+    ]
+   }
+  }
+ ]
+}
